@@ -267,6 +267,7 @@ public class NetLib {
                                     case ENTITY_UPDATE -> {
                                         System.out.println("Update entity: " + entity.uid + ". X: " + entity.x + ", Y: " + entity.y);
                                         DHT.put(entity);
+                                        entity.onSpawned();
                                     }
                                 }
                             }
