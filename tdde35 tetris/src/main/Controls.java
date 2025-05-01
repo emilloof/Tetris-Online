@@ -10,7 +10,6 @@ import java.awt.event.KeyEvent;
 
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
-import javax.swing.ImageIcon;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
@@ -81,7 +80,7 @@ public class Controls extends JComponent {
 	public static final int LEFT = -1, RIGHT = 1, DOWN = 20, NO_DOWN = -20;
 	private final static int SQUARE_SIZE = 30;
 	private final Board board;
-	private final ImageIcon startIcon = new ImageIcon(ClassLoader.getSystemResource("tetris.gif"));
+//	private final ImageIcon startIcon = new ImageIcon(ClassLoader.getSystemResource("tetris.gif"));
 
 	public Controls (Board board) {
 		this.board = board;
@@ -102,10 +101,13 @@ public class Controls extends JComponent {
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD4, 0, false), "2left");
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD6, 0, false), "2right");
 
+		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD5, 0, false), "2down");
+		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD5, 0, true), "2reldown");
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD2, 0, false), "2down");
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD2, 0, true), "2reldown");
 
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD7, 0, false), "2rleft");
+		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD8, 0, false), "2rleft");
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD9, 0, false), "2rright");
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, false), "2down");
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, true), "2reldown");
@@ -167,7 +169,6 @@ public class Controls extends JComponent {
 		g2d.setColor(Color.BLACK);
 		g2d.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 20));
 		if (board.screen != Board.GAME_SCREEN) {
-			// g2d.drawImage(startIcon.getImage(), 0, -getPreferredSize().height / 10, getPreferredSize().width, getPreferredSize().height, this);
 			g2d.drawString("PRESS NUMBER KEY TO SELECT LEVEL", 4 * SQUARE_SIZE, 4 * SQUARE_SIZE);
 			for (int i = Game.highScores.size() - 1; i > -1; i--)
 				g2d.drawString(Game.highScores.size() - i + ": " + Game.highScores.get(i), 4 * SQUARE_SIZE, 7 * SQUARE_SIZE + SQUARE_SIZE * (Game.highScores.size() - i));
