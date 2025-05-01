@@ -11,6 +11,8 @@ import java.nio.channels.SocketChannel;
 import java.util.*;
 
 public class NetLib {
+	public static final int DEFAULT_PORT = 5456;
+	
     public static ServerSocketChannel serverSocket;
     public static Selector selector;
 
@@ -93,20 +95,21 @@ public class NetLib {
         }
         */
 
-        int port = 5454;
+        int port = DEFAULT_PORT;
         if (sessionAuthority) {
-            port = 5455;
+            //port = DEFAULT_PORT;
             InitLocalNode(Node.authorityIdCounter++ * NodeRing.NodeSpace);
         }
 
-        while (port < 5500) {
+        while (port < DEFAULT_PORT + 100) {
             try {
-                serverSocket.bind(new InetSocketAddress("localhost", port));
+                serverSocket.bind(new InetSocketAddress("0.0.0.0", port));
                 break;
             } catch (BindException e) {
                 port++;
             }
         }
+        System.out.println("Node server started. Listening on port: " + port);
         serverSocket.configureBlocking(false);
         serverSocket.register(selector, SelectionKey.OP_ACCEPT);
 
@@ -120,7 +123,7 @@ public class NetLib {
             }
             */
 
-            Node n = Connect(selector, new InetSocketAddress(ip, 5455));
+            Node n = Connect(selector, new InetSocketAddress(ip, DEFAULT_PORT));
 
             JoinRequestMessage joinRequest = new JoinRequestMessage(port);
             n.send(joinRequest);

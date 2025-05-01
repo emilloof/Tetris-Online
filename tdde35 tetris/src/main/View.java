@@ -16,6 +16,7 @@ import javax.swing.Timer;
 import javax.swing.WindowConstants;
 
 import netlib.NetLib;
+import netlib.Node;
 
 public class View {
 	private final Board board;
@@ -31,29 +32,31 @@ public class View {
 		frame.setLayout(new BorderLayout());
 		frame.add(tetrisComp, BorderLayout.CENTER);
 
-		int choice = JOptionPane.showConfirmDialog(null, "Start session?",
-                "Confirmation", JOptionPane.YES_NO_OPTION);
-		
-		if (choice == JOptionPane.NO_OPTION) {
-			// Join session
-			String ip = JOptionPane.showInputDialog("Enter address (default 127.0.0.1):");
-			try {
-				if (ip.isBlank())
-					ip = "127.0.0.1";
-				NetLib.Init(false, ip);
-				NetLib.WaitUntilJoined();
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+		if (!Node.localReady) {
+			int choice = JOptionPane.showConfirmDialog(null, "Start session?",
+	                "Confirmation", JOptionPane.YES_NO_OPTION);
+			
+			if (choice == JOptionPane.NO_OPTION) {
+				// Join session
+				String ip = JOptionPane.showInputDialog("Enter address (default 127.0.0.1):");
+				try {
+					if (ip.isBlank())
+						ip = "127.0.0.1";
+					NetLib.Init(false, ip);
+					NetLib.WaitUntilJoined();
+				} catch (IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
 			}
-		}
-		else {
-			try {
-				NetLib.Init(true, null);
-				System.out.println("Connected to session");
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+			else {
+				try {
+					NetLib.Init(true, null);
+					System.out.println("Connected to session");
+				} catch (IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
 			}
 		}
 		final JMenuBar bar = new JMenuBar();
@@ -81,11 +84,25 @@ public class View {
 
 			@Override
 			public void actionPerformed (ActionEvent e) {
+				try {
+					NetLib.ProcessSelector();
+				} catch (IOException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}
+				
 				if (board.active) {
 					if (board.screen != Board.SELECT_SCREEN) {
 						board.tick();
 					}
 				} else frame.dispose();
+				
+				try {
+					NetLib.Update();
+				} catch (IOException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}
 			}
 		};
 
