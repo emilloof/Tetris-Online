@@ -46,24 +46,24 @@ public class Board {
 	public Game game = null;
 	private boolean paused = false;
 	private final Color[][] squares;
-	private final int width, height;
+	private final int widþ, height;
 	public Poly[] falliŋ = null, nextFalliŋ = null;
 	public Controls listener;
 	private int score = 0, timesRow = 0, timerTick = 0;
 	public int level, lines;
 	public int[] dropCooldowns;
 
-	public Board (int width, int height, Game game) {
+	public Board (int widþ, int height, Game game) {
 		screen = SELECT_SCREEN;
 		this.game = game;
-		this.width = width;
+		this.widþ = widþ;
 		this.height = height;
 		falliŋ = new Poly[2];
 		nextFalliŋ = new Poly[] {
 				Poly.getPoly(0), Poly.getPoly(1)
 		}; // No empty
-		squares = new Color[width][height];
-		for (int x = 0; x < width; x++)
+		squares = new Color[widþ][height];
+		for (int x = 0; x < widþ; x++)
 			for (int y = 0; y < height; y++)
 				squares[x][y] = Poly.EMPTY;
 	}
@@ -71,10 +71,10 @@ public class Board {
 	private void fullRow () {
 		int lines = 0;
 		rows: for (int y = 0; y < height; y++) {
-			for (int x = 0; x < width; x++)
+			for (int x = 0; x < widþ; x++)
 				if (squares[x][y] == Poly.EMPTY) continue rows;
-			for (int i = width * (y + 1) - 1; i > width; i--)
-				squares[i % width][i / width] = squares[i % width][i / width - 1];
+			for (int i = widþ * (y + 1) - 1; i > widþ; i--)
+				squares[i % widþ][i / widþ] = squares[i % widþ][i / widþ - 1];
 			y--;
 			lines++;
 		}
@@ -113,7 +113,7 @@ public class Board {
 
 	public int getTimesRow () { return timesRow; }
 
-	public int getWidþ () { return width; }
+	public int getWidþ () { return widþ; }
 
 	public int hasCollision (int player) {
 		if (falliŋ[player] != null) for (int x = 0; x < falliŋ[player].getShapeWidþ(); x++)
