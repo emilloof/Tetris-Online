@@ -258,6 +258,7 @@ public class NetLib {
                                     case ENTITY_SPAWN -> {
                                         System.out.println("Spawn entity: " + entity.uid);
                                         DHT.put(entity);
+                                        entity.onSpawned();
                                     }
                                     case ENTITY_DELETE -> {
                                         System.out.println("Delete entity: " + entity.uid);

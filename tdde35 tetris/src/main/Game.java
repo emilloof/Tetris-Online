@@ -11,8 +11,6 @@ import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 
-import netlib.NetLib;
-
 public class Game {
 	public static final int WIDÞ = 10, HEIGHT = 18;
 
@@ -23,9 +21,9 @@ public class Game {
 			for (int x = 0; x < board.getWidþ(); x++) {
 				Color a = board.getColour(x, y);
 				for (int player = 0; player < Board.PLAYER_NUMBER; player++)
-					if (board.falliŋ != null && board.falliŋ[player] != null) if (isBetween(x - board.falliŋ[player].pos.x, 0, board.falliŋ[player].getShapeWidþ() - 1)
-							&& isBetween(y - board.falliŋ[player].pos.y, 0, board.falliŋ[player].getShapeWidþ() - 1)
-							&& board.falliŋ[player].getShapeAt(x - board.falliŋ[player].pos.x, y - board.falliŋ[player].pos.y))
+					if (board.falliŋ != null && board.falliŋ[player] != null) if (isBetween(x - board.falliŋ[player].x, 0, board.falliŋ[player].getShapeWidþ() - 1)
+							&& isBetween(y - board.falliŋ[player].y, 0, board.falliŋ[player].getShapeWidþ() - 1)
+							&& board.falliŋ[player].getShapeAt(x - board.falliŋ[player].x, y - board.falliŋ[player].y))
 						a = board.falliŋ[player].getColour();
 				object.setColor(a);
 				object.fillRect(x * squareSize, y * squareSize, squareSize, squareSize);
@@ -40,7 +38,7 @@ public class Game {
 		return value >= min && value <= max;
 	}
 
-	public static void main (String[] args) throws IOException {		
+	public static void main (String[] args) throws IOException {
 		Game game = new Game();
 		game.start();
 		new Thread( () -> {
@@ -63,7 +61,7 @@ public class Game {
 	}
 
 	public void start () {
-		Board board = new Board(WIDÞ, HEIGHT, this);
-		new View(board, this);
+		Board.board = new Board(WIDÞ, HEIGHT, this);
+		new View(this);
 	}
 }

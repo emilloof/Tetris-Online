@@ -3,10 +3,13 @@ package main;
 import static main.Game.isBetween;
 
 import java.awt.Color;
-import java.awt.Point;
 import java.util.Random;
 
-public class Poly {
+import netlib.NetLib;
+import netlib.NetworkEntity;
+
+public class Poly extends NetworkEntity {
+	private static final long serialVersionUID = 1L;
 	public static final Color EMPTY = new Color(0x7f7f7f), I = new Color(0x00ffff), O = new Color(0xffff00), T = new Color(0x800080), S = new Color(0x00ff00),
 			Z = new Color(0xff0000), J = new Color(0x0000ff), L = new Color(0xff7f00);
 	public static final Color[] TYPES = {
@@ -31,7 +34,7 @@ public class Poly {
 						}, {
 								false, false, false, false
 						}
-				}, new Point(x, 0));
+				}, x, 0);
 			case 0xffffff00:
 				return new Poly(O, new boolean[][] {
 						{
@@ -39,7 +42,7 @@ public class Poly {
 						}, {
 								true, true
 						},
-				}, new Point(x, 0));
+				}, x, 0);
 			case 0xff800080:
 				return new Poly(T, new boolean[][] {
 						{
@@ -49,7 +52,7 @@ public class Poly {
 						}, {
 								false, false, false
 						}
-				}, new Point(x, 0));
+				}, x, 0);
 			case 0xff00ff00:
 				return new Poly(S, new boolean[][] {
 						{
@@ -59,7 +62,7 @@ public class Poly {
 						}, {
 								false, false, false
 						}
-				}, new Point(x, 0));
+				}, x, 0);
 			case 0xffff0000:
 				return new Poly(Z, new boolean[][] {
 						{
@@ -69,7 +72,7 @@ public class Poly {
 						}, {
 								false, false, false
 						}
-				}, new Point(x, 0));
+				}, x, 0);
 			case 0xff0000ff:
 				return new Poly(J, new boolean[][] {
 						{
@@ -79,7 +82,7 @@ public class Poly {
 						}, {
 								false, false, false
 						}
-				}, new Point(x, 0));
+				}, x, 0);
 			case 0xffff7f00:
 				return new Poly(L, new boolean[][] {
 						{
@@ -89,24 +92,24 @@ public class Poly {
 						}, {
 								false, false, false
 						}
-				}, new Point(x, 0));
+				}, x, 0);
 			default:
 				return new Poly(EMPTY, new boolean[][] {
 						{
 								false
 						}
-				}, new Point(x, 0));
+				}, x, 0);
 		}
 	}
 
 	private final Color type;
-	public Point pos;
-	private final boolean[][] shape;
+	public boolean landed;
+	private boolean[][] shape;
 
-	public Poly (Color type, boolean[][] shape, Point pos) {
+	public Poly (Color type, boolean[][] shape, int x, int y) {
+		super(x, y);
 		this.type = type;
 		this.shape = shape;
-		this.pos = pos;
 	}
 
 	public Color getColour () { return type; }
@@ -118,14 +121,26 @@ public class Poly {
 
 	public int getShapeWidþ () { return shape.length; }
 
-	public Poly rotate (boolean right) {
-		Poly newPoly = new Poly(type, new boolean[shape.length][shape[0].length], pos);
+	@Override
+	protected void onSpawned () {
+		super.onSpawned();
+		Board.board.falliŋ[NetLib.nodeRing.isPrimaryEntity(uid) ? 0 : 1] = this;
+	}
+
+	public void rotate (boolean right) {
+		boolean[][] temp = new boolean[shape.length][shape[0].length];
 
 		for (int r = 0; r < shape.length; r++)
 			for (int c = 0; c < shape[0].length; c++)
-				if (right) newPoly.shape[c][shape.length - 1 - r] = shape[r][c];
-				else newPoly.shape[r][c] = shape[c][shape.length - 1 - r];
-		return newPoly;
+				if (right) temp[c][shape.length - 1 - r] = shape[r][c];
+				else temp[r][c] = shape[c][shape.length - 1 - r];
+		shape = temp;
+	}
+
+	@Override
+	public boolean update () {
+		if (landed) return true;
+		return super.update();
 	}
 
 }

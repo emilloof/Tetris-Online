@@ -3,10 +3,14 @@ package main;
 import java.awt.Color;
 import java.util.Collections;
 
+import netlib.NetworkEntity;
+
 public class Board {
 	public static final int SELECT_SCREEN = 0, START_SCREEN = 1, GAME_SCREEN = 2, LEVELUP_SPEED = 4;
 	public static final int DOWN_DROP = 20, START_SCREEN_TICKS = 1;
 	public static final int PLAYER_NUMBER = 2;
+
+	public static Board board;
 
 	/**
 	 * Based on Tetris for Game Boy
@@ -41,7 +45,6 @@ public class Board {
 	}
 
 	public int screen;
-
 	public boolean active = true;
 	public Game game = null;
 	private boolean paused = false;
@@ -58,7 +61,7 @@ public class Board {
 		this.game = game;
 		this.widþ = widþ;
 		this.height = height;
-		falliŋ = new Poly[2];
+		falliŋ = new Poly[PLAYER_NUMBER];
 		nextFalliŋ = new Poly[] {
 				Poly.getPoly(0), Poly.getPoly(1)
 		}; // No empty
@@ -119,21 +122,20 @@ public class Board {
 		if (falliŋ[player] != null) for (int x = 0; x < falliŋ[player].getShapeWidþ(); x++)
 			for (int y = 0; y < falliŋ[player].getShapeWidþ(); y++)
 				if (falliŋ[player].getShapeAt(x, y)) {
-					if (!Game.isBetween(falliŋ[player].pos.x + x, 0, getWidþ() - 1) || !Game.isBetween(falliŋ[player].pos.y + y, 0, getHeight() - 1)
-							|| getColour(falliŋ[player].pos.x + x, falliŋ[player].pos.y + y) != Poly.EMPTY)
+					if (!Game.isBetween(falliŋ[player].x + x, 0, getWidþ() - 1) || !Game.isBetween(falliŋ[player].y + y, 0, getHeight() - 1)
+							|| getColour(falliŋ[player].x + x, falliŋ[player].y + y) != Poly.EMPTY)
 						return -1;
 					for (Poly element : falliŋ)
-						if (element != null && element != falliŋ[player]
-								&& element.getShapeAt(x + falliŋ[player].pos.x - element.pos.x, y + falliŋ[player].pos.y - element.pos.y))
-							return 1;
+						if (element != null && element != falliŋ[player] && element.getShapeAt(x + falliŋ[player].x - element.x, y + falliŋ[player].y - element.y)) return 1;
 				}
 		return 0;
 	}
 
 	public void move (int player, int dir) {
 		if (falliŋ[player] == null) return;
-		falliŋ[player].pos.x += dir;
-		if (hasCollision(player) != 0) falliŋ[player].pos.x -= dir;
+		falliŋ[player].x += dir;
+		falliŋ[player].setDirty();
+		if (hasCollision(player) != 0) falliŋ[player].x -= dir;
 		listener.boardChanged();
 	}
 
@@ -144,10 +146,10 @@ public class Board {
 	public void rotate (int player, int dir) {
 		if (falliŋ[player] != null) {
 			boolean right;
-			if (dir == Controls.RIGHT) right = true;
-			else right = false;
-			falliŋ[player] = falliŋ[player].rotate(right);
-			if (hasCollision(player) != 0) falliŋ[player] = falliŋ[player].rotate(!right);
+			right = dir == Controls.RIGHT;
+			falliŋ[player].rotate(right);
+			falliŋ[player].setDirty();
+			if (hasCollision(player) != 0) falliŋ[player].rotate(!right);
 		}
 	}
 
@@ -164,17 +166,19 @@ public class Board {
 	public void tick () {
 		if (!paused) {
 			timerTick++;
-			for (int player = 0; player < PLAYER_NUMBER; player++) {
+			for (int player = 0; player < 1; player++) {
 				if (timerTick % getFpr(dropCooldowns[player]) != 0) continue;
 				screen = GAME_SCREEN;
 				if (falliŋ[player] != null) {
 					if (dropCooldowns[player] == DOWN_DROP) score++; // +1 point per tile you skip
-					falliŋ[player].pos.y++;
+					falliŋ[player].y++;
+					falliŋ[player].setDirty();
 					if (hasCollision(player) != 0) {
-						falliŋ[player].pos.y--;
+						falliŋ[player].y--;
 						for (int x = 0; x < falliŋ[player].getShapeWidþ(); x++)
 							for (int y = 0; y < falliŋ[player].getShapeWidþ(); y++)
-								if (falliŋ[player].getShapeAt(x, y)) squares[falliŋ[player].pos.x + x][falliŋ[player].pos.y + y] = falliŋ[player].getColour();
+								if (falliŋ[player].getShapeAt(x, y)) squares[falliŋ[player].x + x][falliŋ[player].y + y] = falliŋ[player].getColour();
+						NetworkEntity.destroyNetworkEntity(falliŋ[player]);
 						falliŋ[player] = null;
 						dropCooldowns[player] = level;
 						fullRow();
@@ -186,6 +190,7 @@ public class Board {
 					if (coll == 1) falliŋ[player] = null; // No game overs on falliŋ-collision
 					else if (coll == -1) gameOver();
 					else nextFalliŋ[player] = Poly.getPoly(player); // No empty
+					if (falliŋ[player] != null) NetworkEntity.spawnNetworkEntity(falliŋ[player]);
 				}
 			}
 			if (lines >= (level + 1) * LEVELUP_SPEED) {

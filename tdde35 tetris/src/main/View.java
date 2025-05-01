@@ -21,14 +21,14 @@ import netlib.Node;
 public class View {
 	private final Board board;
 
-	public View (Board b, Game game) {
-		board = b;
+	public View (Game game) {
+		board = Board.board;
 		show();
 	}
 
 	private void show () {
 		JFrame frame = new JFrame();
-		Controls tetrisComp = new Controls(board);
+		Controls tetrisComp = new Controls();
 		frame.setLayout(new BorderLayout());
 		frame.add(tetrisComp, BorderLayout.CENTER);
 

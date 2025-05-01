@@ -7,8 +7,7 @@ import java.util.Objects;
 
 public class NetworkEntity implements Serializable {
     protected long uid;
-    protected int x;
-    protected int y;
+    public int x, y;
     private transient boolean dirty;
 
     private static List<Long> FreeEntityIDs = new ArrayList<>();
@@ -52,6 +51,10 @@ public class NetworkEntity implements Serializable {
         if (!dirty && !Objects.equals(oldVal, newVal))
             dirty = true;
     }
+    
+    protected void onSpawned () {
+    	
+	}
 
     public static void spawnNetworkEntity(NetworkEntity entity) {
         long uid;
@@ -63,6 +66,7 @@ public class NetworkEntity implements Serializable {
         }
         entity.uid = uid;
         NetLib.DHT.put(entity);
+        entity.onSpawned();
         NetLib.dirtyEntities.add(new EntityUpdateMessage(EntityUpdateType.ENTITY_SPAWN, entity));
     }
 

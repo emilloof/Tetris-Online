@@ -82,8 +82,8 @@ public class Controls extends JComponent {
 	private final Board board;
 //	private final ImageIcon startIcon = new ImageIcon(ClassLoader.getSystemResource("tetris.gif"));
 
-	public Controls (Board board) {
-		this.board = board;
+	public Controls () {
+		board = Board.board;
 		board.listener = this;
 		InputMap in = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, 0, false), "1left");
