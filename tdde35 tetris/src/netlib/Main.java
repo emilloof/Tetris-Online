@@ -3,9 +3,9 @@ import java.io.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
-        NetLib.Init();
-
-        if (!NetLib.sessionAuthority)
+        //NetLib.Init();
+    	
+        if (!NetLib.isSessionAuthority())
             // Wait for JOIN_RESPONSE
             NetLib.WaitUntilJoined();
 

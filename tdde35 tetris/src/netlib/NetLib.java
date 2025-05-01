@@ -14,11 +14,15 @@ public class NetLib {
     public static ServerSocketChannel serverSocket;
     public static Selector selector;
 
-    public static boolean sessionAuthority = false;
+    private static boolean sessionAuthority = false;
     public static DHTNode DHT;
     public static NodeRing nodeRing;
 
     public static List<EntityUpdateMessage> dirtyEntities;
+    
+    public static boolean isSessionAuthority() {
+    	return sessionAuthority;
+    }
 
     private static void InitLocalNode(long uid) throws IOException {
         Node.localUid = uid;
@@ -68,8 +72,9 @@ public class NetLib {
         }
     }
 
-    public static void Init() throws IOException {
+    public static void Init(boolean authority, String ip) throws IOException {
         //NetLib.game = game;
+    	sessionAuthority = authority;
         DHT = new DHTNode();
         nodeRing = new NodeRing();
         dirtyEntities = new ArrayList<>();
@@ -77,6 +82,8 @@ public class NetLib {
         serverSocket = ServerSocketChannel.open();
 
         BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in));
+        // Demo:
+        /*
         System.out.println("Welcome to the distributed networking lib");
         System.out.println("Is this node already connected to a session (Y/n)");
         String userInput = stdIn.readLine();
@@ -84,6 +91,7 @@ public class NetLib {
             sessionAuthority = true;
             Node.localAuthority = true;
         }
+        */
 
         int port = 5454;
         if (sessionAuthority) {
@@ -104,13 +112,15 @@ public class NetLib {
 
         if (!sessionAuthority) {
             // Not in session
+        	/*
             System.out.print("Enter IP (default: 127.0.0.1): ");
             userInput = stdIn.readLine();
             if (userInput.isEmpty()) {
                 userInput = "127.0.0.1";
             }
+            */
 
-            Node n = Connect(selector, new InetSocketAddress(userInput, 5455));
+            Node n = Connect(selector, new InetSocketAddress(ip, 5455));
 
             JoinRequestMessage joinRequest = new JoinRequestMessage(port);
             n.send(joinRequest);

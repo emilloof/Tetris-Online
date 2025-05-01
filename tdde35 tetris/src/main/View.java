@@ -3,6 +3,7 @@ package main;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 
 import javax.swing.AbstractAction;
 import javax.swing.Action;
@@ -13,6 +14,8 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
 import javax.swing.WindowConstants;
+
+import netlib.NetLib;
 
 public class View {
 	private final Board board;
@@ -28,6 +31,31 @@ public class View {
 		frame.setLayout(new BorderLayout());
 		frame.add(tetrisComp, BorderLayout.CENTER);
 
+		int choice = JOptionPane.showConfirmDialog(null, "Start session?",
+                "Confirmation", JOptionPane.YES_NO_OPTION);
+		
+		if (choice == JOptionPane.NO_OPTION) {
+			// Join session
+			String ip = JOptionPane.showInputDialog("Enter address (default 127.0.0.1):");
+			try {
+				if (ip.isBlank())
+					ip = "127.0.0.1";
+				NetLib.Init(false, ip);
+				NetLib.WaitUntilJoined();
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+		else {
+			try {
+				NetLib.Init(true, null);
+				System.out.println("Connected to session");
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
 		final JMenuBar bar = new JMenuBar();
 		final JMenu file = new JMenu("File");
 		final JMenuItem exit = new JMenuItem("Exit", 'X');
