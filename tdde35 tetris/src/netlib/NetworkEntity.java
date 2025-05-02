@@ -22,9 +22,11 @@ public class NetworkEntity implements Serializable {
     public boolean update() {
         //setX(x + 1); // Testing
 
+    	/*
         if (dirty) {
             NetLib.dirtyEntities.add(new EntityUpdateMessage(EntityUpdateType.ENTITY_UPDATE, this));
         }
+        */
         resetDirty();
         return false;
     }
@@ -44,15 +46,18 @@ public class NetworkEntity implements Serializable {
     }
 
     public void setDirty() {
-        dirty = true;
+    	if (!dirty) {
+	        dirty = true;
+	        NetLib.dirtyEntities.add(new EntityUpdateMessage(EntityUpdateType.ENTITY_UPDATE, this));
+    	}
     }
 
     protected <T> void trackChange(T oldVal, T newVal) {
         if (!dirty && !Objects.equals(oldVal, newVal))
-            dirty = true;
+            setDirty();
     }
     
-    protected void onSpawned () {
+    protected void onUpdated () {
     	
 	}
 
@@ -66,7 +71,7 @@ public class NetworkEntity implements Serializable {
         }
         entity.uid = uid;
         NetLib.DHT.put(entity);
-        entity.onSpawned();
+        entity.onUpdated();
         NetLib.dirtyEntities.add(new EntityUpdateMessage(EntityUpdateType.ENTITY_SPAWN, entity));
     }
 

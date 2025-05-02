@@ -19,9 +19,9 @@ public class Poly extends NetworkEntity {
 
 	public static int getNumberOfTypes () { return TYPES.length; }
 
-	public static Poly getPoly (int player) {
+	public static Poly getPoly () {
 		int n = RND.nextInt(TYPES.length - 1) + 1;
-		int x = (1 + 2 * player) * Game.WIDÞ / 4;
+		int x = (1 + 2 * netlib.Node.getPlayerNr()) * Game.WIDÞ / 4;
 		switch (TYPES[n].getRGB()) {
 			case 0xff00ffff:
 				return new Poly(I, new boolean[][] {
@@ -122,8 +122,8 @@ public class Poly extends NetworkEntity {
 	public int getShapeWidþ () { return shape.length; }
 
 	@Override
-	protected void onSpawned () {
-		super.onSpawned();
+	protected void onUpdated () {
+		super.onUpdated();
 		Board.board.falliŋ[NetLib.nodeRing.isPrimaryEntity(uid) ? 0 : 1] = this;
 	}
 

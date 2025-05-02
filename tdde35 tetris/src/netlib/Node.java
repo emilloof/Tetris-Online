@@ -6,9 +6,11 @@ import java.nio.channels.SocketChannel;
 public class Node {
     public static long localUid;
     public static boolean localReady = false;
-    public static boolean localAuthority;
+    //public static boolean localAuthority;
     public static int authorityIdCounter = 1;
     public static int entityIdCounter = 1;
+    
+    private static int playerNr;
 
     private long uid;
     private SocketChannel socket = null;
@@ -137,4 +139,12 @@ public class Node {
             n.send(msg);
         }
     }
+
+	public static int getPlayerNr() {
+		return playerNr;
+	}
+
+	public static void setPlayerNr(int playerNr) {
+		Node.playerNr = playerNr;
+	}
 }

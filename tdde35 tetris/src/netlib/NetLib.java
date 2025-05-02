@@ -160,6 +160,7 @@ public class NetLib {
                                     //System.out.printf("Join response: ID: %X, Source: %X\n", res.assignedID, res.sourceID);
                                     System.out.println("Join response: ID: " + res.assignedID + ", Source: " + res.sourceID);
                                     InitLocalNode(res.assignedID);
+                                    Node.setPlayerNr(res.playerNr);
                                     client.Init(res.sourceID);
                                     joined = true;
                                 }
@@ -203,7 +204,7 @@ public class NetLib {
 
                                 // Send response
                                 long clientID = Node.authorityIdCounter++ * NodeRing.NodeSpace;
-                                JoinResponseMessage res = new JoinResponseMessage(Node.localUid, clientID);
+                                JoinResponseMessage res = new JoinResponseMessage(Node.authorityIdCounter - 2, Node.localUid, clientID);
                                 client.Init(clientID);
                                 client.send(res);
 
@@ -258,7 +259,7 @@ public class NetLib {
                                     case ENTITY_SPAWN -> {
                                         System.out.println("Spawn entity: " + entity.uid);
                                         DHT.put(entity);
-                                        entity.onSpawned();
+                                        entity.onUpdated();
                                     }
                                     case ENTITY_DELETE -> {
                                         System.out.println("Delete entity: " + entity.uid);
@@ -267,7 +268,7 @@ public class NetLib {
                                     case ENTITY_UPDATE -> {
                                         System.out.println("Update entity: " + entity.uid + ". X: " + entity.x + ", Y: " + entity.y);
                                         DHT.put(entity);
-                                        entity.onSpawned();
+                                        entity.onUpdated();
                                     }
                                 }
                             }

@@ -11,6 +11,8 @@ import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 
+import netlib.NetLib;
+
 public class Game {
 	public static final int WIDÞ = 10, HEIGHT = 18;
 
@@ -61,7 +63,13 @@ public class Game {
 	}
 
 	public void start () {
-		Board.board = new Board(WIDÞ, HEIGHT, this);
+		if (Board.board == null) {
+			Board.board = new Board(WIDÞ, HEIGHT, this);
+			if (NetLib.isSessionAuthority()) {
+				// Create board
+				Board.board.createBoardEntity();
+			}
+		}
 		new View(this);
 	}
 }

@@ -177,11 +177,11 @@ public class Controls extends JComponent {
 			g2d.drawString(board.getScore() + "", nextToBoard, SQUARE_SIZE);
 			g2d.drawString("Next:", nextToBoard, SQUARE_SIZE * 4);
 			drawSquares(g2d);
-			for (int player = 0; player < Board.PLAYER_NUMBER; player++) {
-				g2d.setColor(board.nextFalliŋ[player].getColour());
-				for (int x = 0; x < board.nextFalliŋ[player].getShapeWidþ(); x++)
-					for (int y = 0; y < board.nextFalliŋ[player].getShapeWidþ(); y++)
-						if (board.nextFalliŋ[player].getShapeAt(x, y))
+			for (int player = 0; player < 1; player++) {
+				g2d.setColor(board.nextFalliŋ.getColour());
+				for (int x = 0; x < board.nextFalliŋ.getShapeWidþ(); x++)
+					for (int y = 0; y < board.nextFalliŋ.getShapeWidþ(); y++)
+						if (board.nextFalliŋ.getShapeAt(x, y))
 							g.fillRect((x + board.getWidþ() + 1) * SQUARE_SIZE, (y + 5 + player * 5) * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE);
 			}
 			g2d.setColor(Color.BLACK);
