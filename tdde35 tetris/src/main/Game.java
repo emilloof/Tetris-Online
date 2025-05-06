@@ -18,7 +18,7 @@ public class Game {
 
 	public static final List<Integer> highScores = new ArrayList<>();
 
-	public static void drawSquares (Board board, Graphics2D object, int squareSize) {
+	public static void drawSquares (final Board board, final Graphics2D object, final int squareSize) {
 		for (int y = 0; y < board.getHeight(); y++)
 			for (int x = 0; x < board.getWidþ(); x++) {
 				Color a = board.getColour(x, y);
@@ -32,32 +32,32 @@ public class Game {
 			}
 	}
 
-	public static void drawSquaresWithoutSize (Board board, Graphics2D object) {
+	public static void drawSquaresWithoutSize (final Board board, final Graphics2D object) {
 		drawSquares(board, object, 0);
 	}
 
-	public static boolean isBetween (int value, int min, int max) {
+	public static boolean isBetween (final int value, final int min, final int max) {
 		return value >= min && value <= max;
 	}
 
-	public static void main (String[] args) throws IOException {
-		Game game = new Game();
+	public static void main (final String[] args) throws IOException {
+		final Game game = new Game();
 		game.start();
 		new Thread( () -> {
 			try {
-				InputStream audioSrc = Game.class.getResourceAsStream("/tetris.wav");
-				AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioSrc);
-				Clip clip = AudioSystem.getClip();
+				final InputStream audioSrc = Game.class.getResourceAsStream("/tetris.wav");
+				final AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioSrc);
+				final Clip clip = AudioSystem.getClip();
 				clip.open(audioStream);
 				clip.loop(Clip.LOOP_CONTINUOUSLY); // Loop indefinitely
 				clip.start();
-			} catch (Exception e) {
+			} catch (final Exception e) {
 				e.printStackTrace();
 			}
 		}).start();
 	}
 
-	public void reset (Board board) {
+	public void reset (final Board board) {
 		board.active = false;
 		start();
 	}
@@ -65,10 +65,8 @@ public class Game {
 	public void start () {
 		if (Board.board == null) {
 			Board.board = new Board(WIDÞ, HEIGHT, this);
-			if (NetLib.isSessionAuthority()) {
-				// Create board
+			if (NetLib.isSessionAuthority()) // Create board
 				Board.board.createBoardEntity();
-			}
 		}
 		new View(this);
 	}

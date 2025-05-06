@@ -20,8 +20,8 @@ public class Poly extends NetworkEntity {
 	public static int getNumberOfTypes () { return TYPES.length; }
 
 	public static Poly getPoly () {
-		int n = RND.nextInt(TYPES.length - 1) + 1;
-		int x = (1 + 2 * netlib.Node.getPlayerNr()) * Game.WIDÞ / 4;
+		final int n = RND.nextInt(TYPES.length - 1) + 1;
+		final int x = (1 + 2 * netlib.Node.getPlayerNr()) * Game.WIDÞ / 4;
 		switch (TYPES[n].getRGB()) {
 			case 0xff00ffff:
 				return new Poly(I, new boolean[][] {
@@ -106,7 +106,7 @@ public class Poly extends NetworkEntity {
 	public boolean landed;
 	private boolean[][] shape;
 
-	public Poly (Color type, boolean[][] shape, int x, int y) {
+	public Poly (final Color type, final boolean[][] shape, final int x, final int y) {
 		super(x, y);
 		this.type = type;
 		this.shape = shape;
@@ -114,7 +114,7 @@ public class Poly extends NetworkEntity {
 
 	public Color getColour () { return type; }
 
-	public boolean getShapeAt (int x, int y) {
+	public boolean getShapeAt (final int x, final int y) {
 		if (!isBetween(x, 0, shape.length - 1) || !isBetween(y, 0, shape.length - 1)) return false;
 		return shape[x][y];
 	}
@@ -127,8 +127,8 @@ public class Poly extends NetworkEntity {
 		Board.board.falliŋ[NetLib.nodeRing.isPrimaryEntity(uid) ? 0 : 1] = this;
 	}
 
-	public void rotate (boolean right) {
-		boolean[][] temp = new boolean[shape.length][shape[0].length];
+	public void rotate (final boolean right) {
+		final boolean[][] temp = new boolean[shape.length][shape[0].length];
 
 		for (int r = 0; r < shape.length; r++)
 			for (int c = 0; c < shape[0].length; c++)

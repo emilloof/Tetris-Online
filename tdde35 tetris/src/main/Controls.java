@@ -20,13 +20,13 @@ public class Controls extends JComponent {
 		private final int player;
 		private final int move;
 
-		private MoveAction (int player, int dir) {
+		private MoveAction (final int player, final int dir) {
 			this.player = player;
 			move = dir;
 		}
 
 		@Override
-		public void actionPerformed (ActionEvent e) {
+		public void actionPerformed (final ActionEvent e) {
 			if (board.dropCooldowns == null) return;
 			switch (move) {
 				case LEFT:
@@ -50,13 +50,13 @@ public class Controls extends JComponent {
 		private final int player;
 		private final int dir;
 
-		private RotateAction (int player, int dir) {
+		private RotateAction (final int player, final int dir) {
 			this.player = player;
 			this.dir = dir;
 		}
 
 		@Override
-		public void actionPerformed (ActionEvent e) {
+		public void actionPerformed (final ActionEvent e) {
 			board.rotate(player, dir);
 		}
 	}
@@ -65,12 +65,12 @@ public class Controls extends JComponent {
 		private static final long serialVersionUID = 1L;
 		private final String action;
 
-		private SystemAction (String action) {
+		private SystemAction (final String action) {
 			this.action = action;
 		}
 
 		@Override
-		public void actionPerformed (ActionEvent e) {
+		public void actionPerformed (final ActionEvent e) {
 			if ("pause".equals(action)) board.pause();
 			else board.setLevel(action.charAt(0) - '0');
 		}
@@ -85,7 +85,7 @@ public class Controls extends JComponent {
 	public Controls () {
 		board = Board.board;
 		board.listener = this;
-		InputMap in = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+		final InputMap in = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, 0, false), "1left");
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_RIGHT, 0, false), "1right");
 
@@ -125,7 +125,7 @@ public class Controls extends JComponent {
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_8, 0, false), "8");
 		in.put(KeyStroke.getKeyStroke(KeyEvent.VK_9, 0, false), "9");
 
-		ActionMap act = getActionMap();
+		final ActionMap act = getActionMap();
 		act.put("1left", new MoveAction(0, LEFT));
 		act.put("1right", new MoveAction(0, RIGHT));
 		act.put("1down", new MoveAction(0, DOWN));
@@ -155,7 +155,7 @@ public class Controls extends JComponent {
 		repaint();
 	}
 
-	private void drawSquares (Graphics2D g) {
+	private void drawSquares (final Graphics2D g) {
 		Game.drawSquares(board, g, SQUARE_SIZE);
 	}
 
@@ -163,7 +163,7 @@ public class Controls extends JComponent {
 	public Dimension getPreferredSize () { return new Dimension(600, 700); }
 
 	@Override
-	protected void paintComponent (Graphics g) {
+	protected void paintComponent (final Graphics g) {
 		super.paintComponent(g);
 		final Graphics2D g2d = (Graphics2D) g;
 		g2d.setColor(Color.BLACK);
@@ -173,7 +173,7 @@ public class Controls extends JComponent {
 			for (int i = Game.highScores.size() - 1; i > -1; i--)
 				g2d.drawString(Game.highScores.size() - i + ": " + Game.highScores.get(i), 4 * SQUARE_SIZE, 7 * SQUARE_SIZE + SQUARE_SIZE * (Game.highScores.size() - i));
 		} else {
-			int nextToBoard = board.getWidþ() * SQUARE_SIZE;
+			final int nextToBoard = board.getWidþ() * SQUARE_SIZE;
 			g2d.drawString(board.getScore() + "", nextToBoard, SQUARE_SIZE);
 			g2d.drawString("Next:", nextToBoard, SQUARE_SIZE * 4);
 			drawSquares(g2d);

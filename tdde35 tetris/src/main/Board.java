@@ -23,7 +23,7 @@ public class Board {
 	 * @param lv
 	 * @return
 	 */
-	private static int getFpr (int lv) {
+	private static int getFpr (final int lv) {
 		return switch (lv) {
 			case 0	-> 53;
 			case 1	-> 49;
@@ -49,6 +49,32 @@ public class Board {
 		};
 	}
 
+	private static void initNetworking () {
+		// Initialise networking
+		if (!Node.localReady) {
+			final int choice = JOptionPane.showConfirmDialog(null, "Start session?", "Confirmation", JOptionPane.YES_NO_OPTION);
+
+			if (choice == JOptionPane.NO_OPTION) {
+				// Join session
+				String ip = JOptionPane.showInputDialog("Enter address (default 127.0.0.1):");
+				try {
+					if (ip.isBlank()) ip = "127.0.0.1";
+					NetLib.Init(false, ip);
+					NetLib.WaitUntilJoined();
+				} catch (final IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			} else try {
+				NetLib.Init(true, null);
+				System.out.println("Connected to session");
+			} catch (final IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+	}
+
 	public int screen;
 	public boolean active = true;
 	public Game game = null;
@@ -58,63 +84,36 @@ public class Board {
 	public Poly[] falliŋ = null;
 	public Poly nextFalliŋ = null;
 	public Controls listener;
-	private int score = 0, timesRow = 0, timerTick = 0;
-	public int level, lines;
-	public int[] dropCooldowns;
-	
-	public BoardEntity entity;
+	public int score = 0;
+	private int timesRow = 0;
+	private int timerTick = 0;
 
-	public Board (int widþ, int height, Game game) {
+	public int level, lines;
+	public BoardEntity entity;
+	public int[] dropCooldowns = {
+			0, 0
+	};
+
+	public Board (final int widþ, final int height, final Game game) {
 		initNetworking();
-		
+
 		screen = SELECT_SCREEN;
 		this.game = game;
 		this.widþ = widþ;
 		this.height = height;
 		falliŋ = new Poly[PLAYER_NUMBER];
 		nextFalliŋ = Poly.getPoly();
-		
+
 		squares = new Color[widþ][height];
 		for (int x = 0; x < widþ; x++)
 			for (int y = 0; y < height; y++)
 				squares[x][y] = Poly.EMPTY;
 	}
-	
-	public void createBoardEntity() {
+
+	public void createBoardEntity () {
 		System.out.println("Spawned board entity");
 		entity = new BoardEntity(squares);
 		NetworkEntity.spawnNetworkEntity(entity);
-	}
-
-	private void initNetworking() {
-		// Initialise networking
-		if (!Node.localReady) {
-			int choice = JOptionPane.showConfirmDialog(null, "Start session?",
-	                "Confirmation", JOptionPane.YES_NO_OPTION);
-			
-			if (choice == JOptionPane.NO_OPTION) {
-				// Join session
-				String ip = JOptionPane.showInputDialog("Enter address (default 127.0.0.1):");
-				try {
-					if (ip.isBlank())
-						ip = "127.0.0.1";
-					NetLib.Init(false, ip);
-					NetLib.WaitUntilJoined();
-				} catch (IOException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-			}
-			else {
-				try {
-					NetLib.Init(true, null);
-					System.out.println("Connected to session");
-				} catch (IOException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-			}
-		}
 	}
 
 	private void fullRow () {
@@ -142,13 +141,13 @@ public class Board {
 		game.reset(this);
 	}
 
-	public Color getColour (int x, int y) {
+	public Color getColour (final int x, final int y) {
 		return squares[x][y];
 	}
 
 	public int getHeight () { return height; }
 
-	private int getPoints (int lines) {
+	private int getPoints (final int lines) {
 		return switch (lines) {
 			case 1	-> 40 * (level + 1);
 			case 2	-> 100 * (level + 1);
@@ -164,20 +163,20 @@ public class Board {
 
 	public int getWidþ () { return widþ; }
 
-	public int hasCollision (int player) {
+	public int hasCollision (final int player) {
 		if (falliŋ[player] != null) for (int x = 0; x < falliŋ[player].getShapeWidþ(); x++)
 			for (int y = 0; y < falliŋ[player].getShapeWidþ(); y++)
 				if (falliŋ[player].getShapeAt(x, y)) {
 					if (!Game.isBetween(falliŋ[player].x + x, 0, getWidþ() - 1) || !Game.isBetween(falliŋ[player].y + y, 0, getHeight() - 1)
 							|| !getColour(falliŋ[player].x + x, falliŋ[player].y + y).equals(Poly.EMPTY))
 						return -1;
-					for (Poly element : falliŋ)
+					for (final Poly element : falliŋ)
 						if (element != null && element != falliŋ[player] && element.getShapeAt(x + falliŋ[player].x - element.x, y + falliŋ[player].y - element.y)) return 1;
 				}
 		return 0;
 	}
 
-	public void move (int player, int dir) {
+	public void move (final int player, final int dir) {
 		if (falliŋ[player] == null) return;
 		falliŋ[player].x += dir;
 		falliŋ[player].setDirty();
@@ -189,7 +188,7 @@ public class Board {
 		paused = !paused;
 	}
 
-	public void rotate (int player, int dir) {
+	public void rotate (final int player, final int dir) {
 		if (falliŋ[player] != null) {
 			boolean right;
 			right = dir == Controls.RIGHT;
@@ -199,13 +198,10 @@ public class Board {
 		}
 	}
 
-	public void setLevel (int i) {
+	public void setLevel (final int i) {
 		if (screen == SELECT_SCREEN) {
 			level = i;
-			dropCooldowns = new int[] {
-					level, level
-			};
-			screen = START_SCREEN;
+			entity.setLevel(i);
 		}
 	}
 
@@ -216,7 +212,8 @@ public class Board {
 				if (timerTick % getFpr(dropCooldowns[player]) != 0) continue;
 				screen = GAME_SCREEN;
 				if (falliŋ[player] != null) {
-					if (dropCooldowns[player] == DOWN_DROP) score++; // +1 point per tile you skip
+					if (dropCooldowns[player] == DOWN_DROP) // downScore++; // +1 point per tile you skip
+						entity.setScore(++score); // add everyþiŋ but ðe row score
 					falliŋ[player].y++;
 					falliŋ[player].setDirty();
 					if (hasCollision(player) != 0) {
@@ -228,23 +225,24 @@ public class Board {
 						falliŋ[player] = null;
 						dropCooldowns[player] = level;
 						fullRow();
+						entity.setScore(score); // add everyþiŋ but ðe row score
+						entity.setLines(lines);
 						entity.setSquares(squares);
 						break;
 					}
 				} else {
 					falliŋ[player] = nextFalliŋ;
-					int coll = hasCollision(player);
+					final int coll = hasCollision(player);
 					if (coll == 1) falliŋ[player] = null; // No game overs on falliŋ-collision
-					else if (coll == -1)
-						gameOver();
+					else if (coll == -1) gameOver();
 					else nextFalliŋ = Poly.getPoly(); // No empty
 					if (falliŋ[player] != null) NetworkEntity.spawnNetworkEntity(falliŋ[player]);
 				}
 			}
 			if (lines >= (level + 1) * LEVELUP_SPEED) {
 				for (int i = 0; i < PLAYER_NUMBER; i++)
-					if (dropCooldowns[i] == level) dropCooldowns[i]++;
-				level++;
+					if (dropCooldowns[i] == level) entity.dropCooldowns[i]++;
+				entity.setLevel(level++);
 			}
 			listener.boardChanged();
 		}

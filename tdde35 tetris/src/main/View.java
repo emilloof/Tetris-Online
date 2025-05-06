@@ -16,28 +16,27 @@ import javax.swing.Timer;
 import javax.swing.WindowConstants;
 
 import netlib.NetLib;
-import netlib.Node;
 
 public class View {
 	private final Board board;
 
-	public View (Game game) {
+	public View (final Game game) {
 		board = Board.board;
 		show();
 	}
 
 	private void show () {
-		JFrame frame = new JFrame();
-		Controls tetrisComp = new Controls();
+		final JFrame frame = new JFrame();
+		final Controls tetrisComp = new Controls();
 		frame.setLayout(new BorderLayout());
 		frame.add(tetrisComp, BorderLayout.CENTER);
-		
+
 		final JMenuBar bar = new JMenuBar();
 		final JMenu file = new JMenu("File");
 		final JMenuItem exit = new JMenuItem("Exit", 'X');
 		exit.addActionListener(new ActionListener() {
 			@Override
-			public void actionPerformed (ActionEvent e) {
+			public void actionPerformed (final ActionEvent e) {
 				if (JOptionPane.showConfirmDialog(null, "Art thou sure?", "Confirm exit", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) System.exit(0);
 			}
 		});
@@ -56,23 +55,21 @@ public class View {
 			private static final long serialVersionUID = 1L;
 
 			@Override
-			public void actionPerformed (ActionEvent e) {
+			public void actionPerformed (final ActionEvent e) {
 				try {
 					NetLib.ProcessSelector();
-				} catch (IOException e1) {
+				} catch (final IOException e1) {
 					// TODO Auto-generated catch block
 					e1.printStackTrace();
 				}
-				
+
 				if (board.active) {
-					if (board.screen != Board.SELECT_SCREEN) {
-						board.tick();
-					}
+					if (board.entity.gameStarted) board.tick();
 				} else frame.dispose();
-				
+
 				try {
 					NetLib.Update();
-				} catch (IOException e1) {
+				} catch (final IOException e1) {
 					// TODO Auto-generated catch block
 					e1.printStackTrace();
 				}
@@ -85,7 +82,7 @@ public class View {
 
 		restart.addActionListener(new ActionListener() {
 			@Override
-			public void actionPerformed (ActionEvent e) {
+			public void actionPerformed (final ActionEvent e) {
 				board.game.reset(board);
 			}
 		});
