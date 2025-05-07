@@ -62,14 +62,12 @@ public class Board {
 					NetLib.Init(false, ip);
 					NetLib.WaitUntilJoined();
 				} catch (final IOException e) {
-					// TODO Auto-generated catch block
 					e.printStackTrace();
 				}
 			} else try {
 				NetLib.Init(true, null);
 				System.out.println("Connected to session");
 			} catch (final IOException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 		}
@@ -213,7 +211,8 @@ public class Board {
 				screen = GAME_SCREEN;
 				if (falliŋ[player] != null) {
 					if (dropCooldowns[player] == DOWN_DROP) // downScore++; // +1 point per tile you skip
-						entity.setScore(++score); // add everyþiŋ but ðe row score
+						if (NetLib.isSessionAuthority()) entity.setScore(++score); // add everyþiŋ but ðe row score
+						else ; // msg
 					falliŋ[player].y++;
 					falliŋ[player].setDirty();
 					if (hasCollision(player) != 0) {
@@ -225,9 +224,11 @@ public class Board {
 						falliŋ[player] = null;
 						dropCooldowns[player] = level;
 						fullRow();
-						entity.setScore(score); // add everyþiŋ but ðe row score
-						entity.setLines(lines);
-						entity.setSquares(squares);
+						if (NetLib.isSessionAuthority()) {
+							entity.setScore(score); // add everyþiŋ but ðe row score
+							entity.setLines(lines);
+							entity.setSquares(squares);
+						} else ; // msg
 						break;
 					}
 				} else {
@@ -242,7 +243,7 @@ public class Board {
 			if (lines >= (level + 1) * LEVELUP_SPEED) {
 				for (int i = 0; i < PLAYER_NUMBER; i++)
 					if (dropCooldowns[i] == level) entity.dropCooldowns[i]++;
-				entity.setLevel(level++);
+				if (NetLib.isSessionAuthority()) entity.setLevel(level++); // only one
 			}
 			listener.boardChanged();
 		}
