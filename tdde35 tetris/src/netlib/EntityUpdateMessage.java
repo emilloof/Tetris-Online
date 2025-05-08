@@ -1,21 +1,11 @@
 package netlib;
 public class EntityUpdateMessage extends Message {
-    /*
-    NetworkEntity[] spawnedEntities;
-    Long[] deletedEntities;
-    NetworkEntity[] updatedEntities;
-     */
-    NetworkEntity entity;
-    EntityUpdateType updateType;
+	long entity_uid;
+    int updateEvent;
 
-    public EntityUpdateMessage(EntityUpdateType updateType, NetworkEntity entity) {
+    public EntityUpdateMessage(long entity_uid, int updateEvent) {
         super(MessageHeader.ENTITY_UPDATE);
-        /*
-        this.spawnedEntities = spawned;
-        this.deletedEntities = deleted;
-        this.updatedEntities = updated;
-         */
-        this.updateType = updateType;
-        this.entity = entity;
+        this.updateEvent = updateEvent;
+        this.entity_uid = entity_uid;
     }
 }

@@ -3,8 +3,13 @@ package main;
 import static main.Game.isBetween;
 
 import java.awt.Color;
+import java.net.spi.InetAddressResolver.LookupPolicy;
 import java.util.Random;
 
+import com.sun.jdi.connect.Connector.IntegerArgument;
+
+import netlib.EntityUpdateMessage;
+import netlib.EntityUpdateType;
 import netlib.NetLib;
 import netlib.NetworkEntity;
 
@@ -142,5 +147,18 @@ public class Poly extends NetworkEntity {
 		if (landed) return true;
 		return super.update();
 	}
+}
 
+enum UpdateType {
+	POLY_MOVE
+}
+
+class PolyMoveEvent extends EntityUpdateMessage {
+	private static final long serialVersionUID = 1L;
+	public int x, y;
+
+	public PolyMoveEvent(long entity_uid) {
+		super(entity_uid, UpdateType.POLY_MOVE.ordinal());
+	}
+	
 }
