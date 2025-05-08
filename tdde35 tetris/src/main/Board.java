@@ -114,7 +114,7 @@ public class Board {
 		NetworkEntity.spawnNetworkEntity(entity);
 	}
 
-	private void fullRow () {
+	void fullRow () {
 		int lines = 0;
 		rows: for (int y = 0; y < height; y++) {
 			for (int x = 0; x < widþ; x++)
@@ -211,8 +211,7 @@ public class Board {
 				screen = GAME_SCREEN;
 				if (falliŋ[player] != null) {
 					if (dropCooldowns[player] == DOWN_DROP) // downScore++; // +1 point per tile you skip
-						if (NetLib.isSessionAuthority()) entity.setScore(++score); // add everyþiŋ but ðe row score
-						else ; // msg
+						falliŋ[player].downScore++; // add everyþiŋ but ðe row score
 					falliŋ[player].y++;
 					falliŋ[player].setDirty();
 					if (hasCollision(player) != 0) {
@@ -221,14 +220,14 @@ public class Board {
 							for (int y = 0; y < falliŋ[player].getShapeWidþ(); y++)
 								if (falliŋ[player].getShapeAt(x, y)) squares[falliŋ[player].x + x][falliŋ[player].y + y] = falliŋ[player].getColour();
 						NetworkEntity.destroyNetworkEntity(falliŋ[player]);
-						falliŋ[player] = null;
 						dropCooldowns[player] = level;
 						fullRow();
 						if (NetLib.isSessionAuthority()) {
-							entity.setScore(score); // add everyþiŋ but ðe row score
-							entity.setLines(lines);
+							score += falliŋ[player].downScore;
+							entity.setScore(score); // add everyþiŋ
 							entity.setSquares(squares);
-						} else ; // msg
+						}
+						falliŋ[player] = null;
 						break;
 					}
 				} else {
@@ -242,8 +241,8 @@ public class Board {
 			}
 			if (lines >= (level + 1) * LEVELUP_SPEED) {
 				for (int i = 0; i < PLAYER_NUMBER; i++)
-					if (dropCooldowns[i] == level) entity.dropCooldowns[i]++;
-				if (NetLib.isSessionAuthority()) entity.setLevel(level++); // only one
+					if (dropCooldowns[i] == level) dropCooldowns[i]++;
+				level++;
 			}
 			listener.boardChanged();
 		}

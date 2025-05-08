@@ -59,7 +59,6 @@ public class View {
 				try {
 					NetLib.ProcessSelector();
 				} catch (final IOException e1) {
-					// TODO Auto-generated catch block
 					e1.printStackTrace();
 				}
 
@@ -70,7 +69,6 @@ public class View {
 				try {
 					NetLib.Update();
 				} catch (final IOException e1) {
-					// TODO Auto-generated catch block
 					e1.printStackTrace();
 				}
 			}

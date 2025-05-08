@@ -264,6 +264,7 @@ public class NetLib {
                                     case ENTITY_DELETE -> {
                                         System.out.println("Delete entity: " + entity.uid);
                                         DHT.remove(entity.uid);
+                                        entity.onDeleted();
                                     }
                                     case ENTITY_UPDATE -> {
                                         System.out.println("Update entity: " + entity.uid + ". X: " + entity.x + ", Y: " + entity.y);

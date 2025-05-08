@@ -102,8 +102,9 @@ public class Poly extends NetworkEntity {
 		}
 	}
 
+	public int downScore = 0;
+
 	private final Color type;
-	public boolean landed;
 	private boolean[][] shape;
 
 	public Poly (final Color type, final boolean[][] shape, final int x, final int y) {
@@ -120,6 +121,19 @@ public class Poly extends NetworkEntity {
 	}
 
 	public int getShapeWidþ () { return shape.length; }
+
+	@Override
+	protected void onDeleted () {
+		super.onDeleted();
+
+		final Poly fl = Board.board.falliŋ[NetLib.nodeRing.isPrimaryEntity(uid) ? 0 : 1];
+		for (int x = 0; x < fl.getShapeWidþ(); x++)
+			for (int y = 0; y < fl.getShapeWidþ(); y++)
+				if (fl.getShapeAt(x, y)) Board.board.squares[fl.x + x][fl.y + y] = fl.getColour();
+		Board.board.score += fl.downScore;
+		Board.board.fullRow();
+		Board.board.entity.setScore(Board.board.score);
+	}
 
 	@Override
 	protected void onUpdated () {
@@ -139,7 +153,6 @@ public class Poly extends NetworkEntity {
 
 	@Override
 	public boolean update () {
-		if (landed) return true;
 		return super.update();
 	}
 

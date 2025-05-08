@@ -80,7 +80,6 @@ public class Controls extends JComponent {
 	public static final int LEFT = -1, RIGHT = 1, DOWN = 20, NO_DOWN = -20;
 	private final static int SQUARE_SIZE = 30;
 	private final Board board;
-//	private final ImageIcon startIcon = new ImageIcon(ClassLoader.getSystemResource("tetris.gif"));
 
 	public Controls () {
 		board = Board.board;
@@ -165,29 +164,29 @@ public class Controls extends JComponent {
 	@Override
 	protected void paintComponent (final Graphics g) {
 		super.paintComponent(g);
-		final Graphics2D g2d = (Graphics2D) g;
-		g2d.setColor(Color.BLACK);
-		g2d.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 20));
+		final Graphics2D g2 = (Graphics2D) g;
+		g2.setColor(Color.BLACK);
+		g2.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 20));
 		if (board.screen != Board.GAME_SCREEN) {
-			g2d.drawString("PRESS NUMBER KEY TO SELECT LEVEL", 4 * SQUARE_SIZE, 4 * SQUARE_SIZE);
+			g2.drawString("PRESS NUMBER KEY TO SELECT LEVEL", 4 * SQUARE_SIZE, 4 * SQUARE_SIZE);
 			for (int i = Game.highScores.size() - 1; i > -1; i--)
-				g2d.drawString(Game.highScores.size() - i + ": " + Game.highScores.get(i), 4 * SQUARE_SIZE, 7 * SQUARE_SIZE + SQUARE_SIZE * (Game.highScores.size() - i));
+				g2.drawString(Game.highScores.size() - i + ": " + Game.highScores.get(i), 4 * SQUARE_SIZE, 7 * SQUARE_SIZE + SQUARE_SIZE * (Game.highScores.size() - i));
 		} else {
 			final int nextToBoard = board.getWidþ() * SQUARE_SIZE;
-			g2d.drawString(board.getScore() + "", nextToBoard, SQUARE_SIZE);
-			g2d.drawString("Next:", nextToBoard, SQUARE_SIZE * 4);
-			drawSquares(g2d);
+			g2.drawString(board.getScore() + "", nextToBoard, SQUARE_SIZE);
+			g2.drawString("Next:", nextToBoard, SQUARE_SIZE * 4);
+			drawSquares(g2);
 			for (int player = 0; player < 1; player++) {
-				g2d.setColor(board.nextFalliŋ.getColour());
+				g2.setColor(board.nextFalliŋ.getColour());
 				for (int x = 0; x < board.nextFalliŋ.getShapeWidþ(); x++)
 					for (int y = 0; y < board.nextFalliŋ.getShapeWidþ(); y++)
 						if (board.nextFalliŋ.getShapeAt(x, y))
 							g.fillRect((x + board.getWidþ() + 1) * SQUARE_SIZE, (y + 5 + player * 5) * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE);
 			}
-			g2d.setColor(Color.BLACK);
-			g2d.drawString("Lines: " + board.lines, nextToBoard, SQUARE_SIZE * (Board.PLAYER_NUMBER * 5 + 5));
-			g2d.drawString("Level: " + board.level, nextToBoard, SQUARE_SIZE * (Board.PLAYER_NUMBER * 5 + 7));
-			g2d.drawString("Level up in: " + ((board.level + 1) * Board.LEVELUP_SPEED - board.lines), nextToBoard, SQUARE_SIZE * (Board.PLAYER_NUMBER * 5 + 9));
+			g2.setColor(Color.BLACK);
+			g2.drawString("Lines: " + board.lines, nextToBoard, SQUARE_SIZE * (Board.PLAYER_NUMBER * 5 + 5));
+			g2.drawString("Level: " + board.level, nextToBoard, SQUARE_SIZE * (Board.PLAYER_NUMBER * 5 + 7));
+			g2.drawString("Level up in: " + ((board.level + 1) * Board.LEVELUP_SPEED - board.lines), nextToBoard, SQUARE_SIZE * (Board.PLAYER_NUMBER * 5 + 9));
 		}
 	}
 }

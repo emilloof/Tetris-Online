@@ -7,9 +7,8 @@ import netlib.NetworkEntity;
 public class BoardEntity extends NetworkEntity {
 	private static final long serialVersionUID = 1L;
 	private Color[][] squares;
-	private int level, lines, score;
+	private int level, score;
 	boolean gameStarted = false;
-	int[] dropCooldowns;
 
 	public BoardEntity (final Color[][] squares) {
 		super(0, 0);
@@ -19,34 +18,21 @@ public class BoardEntity extends NetworkEntity {
 	@Override
 	protected void onUpdated () {
 		super.onUpdated();
-//		if (!NetLib.isSessionAuthority()) {
-//
-//		}
 		Board.board.entity = this;
 		System.out.println("Update Board entity!");
 
 		Board.board.squares = squares;
 		if (Board.board.level != level) {
-			for (int i = 0; i < Board.PLAYER_NUMBER; i++) {
+			for (int i = 0; i < Board.PLAYER_NUMBER; i++)
 				Board.board.dropCooldowns[i] = level;
-			}
 			Board.board.level = level;
 		}
-		Board.board.lines = lines;
 		Board.board.score = score;
 	}
 
 	public void setLevel (final int level) {
 		gameStarted = true;
 		this.level = level;
-		dropCooldowns = new int[] {
-				level, level
-		};
-		setDirty();
-	}
-
-	public void setLines (final int lines) {
-		this.lines = lines;
 		setDirty();
 	}
 
