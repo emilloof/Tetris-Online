@@ -76,7 +76,7 @@ public class NetworkEntity implements Serializable {
         entity.uid = uid;
         NetLib.DHT.put(entity);
         entity.onUpdated();
-        NetLib.dirtyEntities.add(new EntitySpawnMessage(uid));
+        NetLib.dirtyEntities.add(new EntitySpawnMessage(entity));
     }
 
     public static void destroyNetworkEntity(NetworkEntity entity) {
